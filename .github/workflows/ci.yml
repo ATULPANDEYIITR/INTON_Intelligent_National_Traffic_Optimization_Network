@@ -26,10 +26,10 @@ jobs:
 
     steps:
       - name: Check out source
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
@@ -47,3 +47,6 @@ jobs:
 
       - name: Validate sample data with Python
         run: python main.py validate examples/roads.csv
+
+      - name: Verify install target
+        run: cmake --install build --config Release --prefix install
