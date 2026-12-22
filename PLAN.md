@@ -11,16 +11,16 @@
 - [x] Add C++ automated tests and Python CSV-validator tests.
 - [x] Document setup, commands, schema, assumptions, architecture, deployment, and troubleshooting.
 - [ ] Add and verify CI for build and tests on supported operating systems.
-- [ ] Verify a fresh clone using only the README (blocked because the execution environment cannot resolve \`github.com\`; remote CI is intended to provide clean-checkout verification).
+- [ ] Verify a fresh clone using only the README (blocked because the execution environment cannot resolve `github.com`; remote CI is intended to provide clean-checkout verification).
 - [ ] Confirm a successful GitHub Actions run after the final push.
 - [ ] Create a release tag (tag creation is not exposed by the available GitHub connection).
 
 ## Prioritized milestones
 
-1. **Core engine:** road model, strict CSV loading, validation, congestion metrics, route selection, and CLI. Completed in source commit \`d8856d2\`.
+1. **Core engine:** road model, strict CSV loading, validation, congestion metrics, route selection, and CLI. Completed in source commit `d8856d2`.
 2. **Quality gates:** deterministic example data, C++ tests, Python validator and tests, warning-enabled builds. Completed; local CTest passed 3/3 and Python unittest passed 8/8.
-3. **Operational documentation:** README, configuration example, changelog, and continuity log. Included in this documentation commit.
-4. **Automation:** GitHub Actions build and test workflow on Ubuntu and Windows. Prepared locally; pending push and remote run verification.
+3. **Operational documentation:** README, configuration example, changelog, and continuity log. Included in documentation commit `37ee2e1`.
+4. **Automation:** GitHub Actions build and test workflow on Ubuntu and Windows. Pushed in CI commit `68e804a`; expressions and build configuration are corrected in the current fix.
 5. **Final verification:** remote CI, clean-checkout setup, release metadata, and outstanding access limitations.
 
 ## Scope decisions

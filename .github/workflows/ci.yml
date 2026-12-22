@@ -11,13 +11,13 @@ permissions:
   contents: read
 
 concurrency:
-  group: inton-ci-\${{ github.ref }}
+  group: inton-ci-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   build-and-test:
-    name: Build and test (\${{ matrix.os }})
-    runs-on: \${{ matrix.os }}
+    name: Build and test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     strategy:
       fail-fast: false

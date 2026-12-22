@@ -9,7 +9,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 include(CTest)
 
 add_library(inton_core src/network.cpp)
-target_include_directories(inton_core PUBLIC \${CMAKE_CURRENT_SOURCE_DIR}/include)
+target_include_directories(inton_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 
 add_executable(inton src/main.cpp)
 target_link_libraries(inton PRIVATE inton_core)
@@ -32,7 +32,7 @@ if(BUILD_TESTING)
     endif()
     add_test(NAME network_unit_tests COMMAND inton_tests)
     add_test(NAME cli_demo COMMAND inton demo)
-    add_test(NAME cli_validate_example COMMAND inton validate \${CMAKE_CURRENT_SOURCE_DIR}/examples/roads.csv)
+    add_test(NAME cli_validate_example COMMAND inton validate ${CMAKE_CURRENT_SOURCE_DIR}/examples/roads.csv)
 endif()
 
 install(TARGETS inton RUNTIME DESTINATION bin)
