@@ -1,0 +1,9 @@
+id,from,to,distance_km,speed_kmh,capacity_vehicles_per_hour,volume_vehicles_per_hour,signal_delay_seconds
+R-AB,A,B,4.0,40.0,1600.0,1500.0,20.0
+R-AC,A,C,3.5,50.0,1800.0,600.0,10.0
+R-CB,C,B,2.0,30.0,1000.0,500.0,15.0
+R-BD,B,D,2.0,40.0,1500.0,1200.0,20.0
+R-CD,C,D,4.0,60.0,2000.0,400.0,5.0
+R-DE,D,E,3.0,50.0,1800.0,1300.0,25.0
+R-CE,C,E,7.0,60.0,2200.0,900.0,10.0
+R-BE,B,E,6.0,50.0,1600.0,700.0,15.0
