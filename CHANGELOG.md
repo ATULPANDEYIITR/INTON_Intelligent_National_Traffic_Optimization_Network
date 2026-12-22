@@ -2,7 +2,7 @@
 
 All notable project changes are recorded here.
 
-## [1.0.0] - 2026-12-22
+## [Unreleased] - 2026-12-22
 
 ### Added
 
@@ -14,6 +14,12 @@ All notable project changes are recorded here.
 - CMake install target and GitHub Actions CI for Ubuntu and Windows.
 - Project documentation, implementation plan, progress log, and environment example.
 
+### Verification
+
+- CTest and Python unit tests pass locally.
+- GitHub Actions run #3 passed on Ubuntu and Windows, including the build, CTest, Python suite, sample CSV validation, and install target.
+
 ### Notes
 
-- The demo data is synthetic. This release is for local static analysis and is not connected to live traffic feeds or traffic-control infrastructure.
+- The demo data is synthetic. This implementation is for local static analysis and is not connected to live traffic feeds or traffic-control infrastructure.
+- No formal GitHub release or Git tag was created because the available GitHub connection does not expose tag/release creation.

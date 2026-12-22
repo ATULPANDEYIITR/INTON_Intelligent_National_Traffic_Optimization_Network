@@ -2,15 +2,15 @@
 
 ## Current state
 
-The C++17 traffic-network CLI, Python CSV validator, sample scenario, tests, and documentation are committed to `main`. The CI workflow has been pushed; its first remote run has not yet been returned by the GitHub connection. Local build and test checks pass.
+The C++17 traffic-network CLI, Python CSV validator, sample scenario, tests, documentation, and GitHub Actions workflow are committed to `main`. The latest CI run (#3) passed on Ubuntu and Windows, including the build, CTest suite, Python tests, sample CSV validation, and CMake install target.
 
 ## Completed
 
 - Verified GitHub repository access; connected account has admin, maintain, and push permissions.
 - Confirmed `main` is the default branch and recorded initial commit `0d652abbcdd52fc25f38fbb99ece97e7a108fa3f`.
-- Created `backup-before-agent` from the initial `main` state.
+- Created `backup-before-agent` from the original `main` state before modifying project files.
 - Inspected starter files, commit history, issues, and pull requests. No open issues or pull requests were found; no workflows existed.
-- Confirmed the baseline C++ and Python placeholders print an initialization message.
+- Confirmed the baseline C++ and Python placeholders only printed initialization messages.
 - Implemented directed roads, numeric and identifier validation, CSV ingestion, V/C metrics, congestion reporting, BPR-style travel-time estimates, and Dijkstra route selection.
 - Added `demo`, `validate`, `analyze`, and `route` CLI commands.
 - Added Python standard-library CSV validation and negative-case tests.
@@ -19,7 +19,11 @@ The C++17 traffic-network CLI, Python CSV validator, sample scenario, tests, and
 - Pushed core implementation to `main` in commit `d8856d23de7abef71742ae8870dc9ee8bf3d6397`.
 - Pushed documentation in commit `37ee2e1a8ba48ac8f8dc8337f01725c6d0c1e5a5`.
 - Pushed CI workflow in commit `68e804a6bb705368fd476b83a8518c0cb8928b47`.
+- Corrected CMake and CI interpolation in commit `dcb13afb6ee8dd4a57e99cb7809e1b8a02dcccc2`.
+- Refreshed GitHub Actions, added install-target verification, and committed as `0dc0927627d42f558f69927a6aff637bdc2cde01`.
 - Local verification: CMake configure/build succeeded; CTest passed 3/3; Python unittest passed 8/8; demo, analyze, route, help, and Python sample validation commands succeeded.
+- Remote verification: GitHub Actions run #3 (`51080819496`) completed successfully. Ubuntu and Windows both passed CMake configuration, build, CTest, all 8 Python tests, sample data validation, and CMake install.
+- Verified the final `main` tree contains the source, tests, examples, workflow, documentation, and environment template.
 
 ## Decisions
 
@@ -28,17 +32,17 @@ The C++17 traffic-network CLI, Python CSV validator, sample scenario, tests, and
 - Use a simplified BPR-style static travel-time model and Dijkstra route selection. Document the model and its limitations rather than presenting it as a calibrated forecast.
 - Keep the Python helper focused on CSV validation instead of duplicating the routing engine.
 - Do not create a hosted deployment or connect to real traffic-control systems because no target, credentials, or validated operational data were supplied.
-- Use a backup branch because the available GitHub connection does not expose tag creation. No force push or history rewrite is used.
+- Preserve the original state with a backup branch because the available GitHub actions do not expose tag creation. No force push or history rewrite was used.
 
 ## Pending / blockers
 
-- The local execution environment cannot resolve `github.com`, so a fresh `git clone` and local git push are unavailable. Repository file and commit operations are being performed through the connected GitHub integration.
-- The available GitHub actions do not expose tag creation, so neither `backup-before-agent` as a tag nor a release tag can be published. The backup branch is preserved instead.
-- Remote GitHub Actions status must be checked after this CI correction.
+- The local execution environment cannot resolve `github.com`, so a local fresh clone and local git push were unavailable. GitHub Actions performed a clean checkout and successfully ran the build, tests, CSV check, and install target.
+- The available GitHub actions do not expose Git tag or release creation. The `backup-before-agent` branch is preserved, but a backup tag and release tag could not be published.
 - No live URL exists: INTON is a local CLI application, not a hosted service.
+- Real-time traffic feeds, signal control, and operational deployment are out of scope for this implementation and require verified data, integrations, and safety validation.
 
 ## Next steps
 
-1. Verify the corrected CMake and workflow files on `main`.
-2. Inspect the GitHub Actions result and final repository tree.
-3. Update this log with remote CI status and remaining verification gaps.
+1. When a tag-capable GitHub interface is available, optionally create a backup tag at original commit `0d652abbcdd52fc25f38fbb99ece97e7a108fa3f` and a release tag after review.
+2. A human operator can perform a local clean-clone README-only check where network access to GitHub is available.
+3. Add live data integrations only as a separate, evidence-backed project phase with operational safety requirements.
