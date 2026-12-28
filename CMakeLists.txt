@@ -8,7 +8,10 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 include(CTest)
 
-add_library(inton_core src/network.cpp)
+add_library(inton_core
+    src/network.cpp
+    src/resilience.cpp
+)
 target_include_directories(inton_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 
 add_executable(inton src/main.cpp)
@@ -25,12 +28,19 @@ endif()
 if(BUILD_TESTING)
     add_executable(inton_tests tests/test_network.cpp)
     target_link_libraries(inton_tests PRIVATE inton_core)
+    add_executable(inton_resilience_tests tests/test_resilience.cpp)
+    target_link_libraries(inton_resilience_tests PRIVATE inton_core)
+
     if(MSVC)
         target_compile_options(inton_tests PRIVATE /W4 /permissive-)
+        target_compile_options(inton_resilience_tests PRIVATE /W4 /permissive-)
     else()
         target_compile_options(inton_tests PRIVATE -Wall -Wextra -Wpedantic)
+        target_compile_options(inton_resilience_tests PRIVATE -Wall -Wextra -Wpedantic)
     endif()
+
     add_test(NAME network_unit_tests COMMAND inton_tests)
+    add_test(NAME resilience_unit_tests COMMAND inton_resilience_tests)
     add_test(NAME cli_demo COMMAND inton demo)
     add_test(NAME cli_validate_example COMMAND inton validate ${CMAKE_CURRENT_SOURCE_DIR}/examples/roads.csv)
 endif()

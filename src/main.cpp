@@ -1,4 +1,5 @@
 #include "inton/network.hpp"
+#include "inton/resilience.hpp"
 
 #include <iomanip>
 #include <iostream>
@@ -14,6 +15,7 @@ void printUsage(std::ostream& output) {
            << "  inton validate <roads.csv>\n"
            << "  inton analyze <roads.csv>\n"
            << "  inton route <roads.csv> <origin> <destination>\n"
+           << "  inton resilience <roads.csv> <origin> <destination>\n"
            << "  inton --help\n\n"
            << "CSV input is directed and must use the schema documented in README.md.\n";
 }
@@ -104,6 +106,38 @@ int run(int argc, char** argv) {
     if (command == "route" && argc == 5) {
         const inton::Network network = inton::loadNetworkCsv(argv[2]);
         printRoute(network.shortestRoute(argv[3], argv[4]));
+        return 0;
+    }
+    if (command == "resilience" && argc == 5) {
+        const inton::Network network = inton::loadNetworkCsv(argv[2]);
+        const inton::NetworkResilienceReport report =
+            inton::analyzeSingleRoadFailures(network, argv[3], argv[4]);
+        std::cout << "INTON single-road failure analysis\n"
+                  << "Baseline route:\n";
+        printRoute(report.baseline_route);
+        std::cout << "\nEvaluated road outages: " << report.evaluated_road_failures << '\n'
+                  << "Outages with no remaining route: " << report.disconnected_failures << '\n';
+        for (const auto& impact : report.failures) {
+            std::cout << "\nRoad outage: " << impact.failed_road_id << " | ";
+            if (!impact.route_available) {
+                std::cout << "DISCONNECTED\n";
+                continue;
+            }
+            std::cout << "delay " << std::fixed << std::setprecision(2)
+                      << impact.delay_minutes << " min (" << impact.delay_percent << "%)\n";
+            std::cout << "  Alternative roads: ";
+            if (impact.alternative_route.road_ids.empty()) {
+                std::cout << "(none)";
+            } else {
+                for (std::size_t index = 0; index < impact.alternative_route.road_ids.size(); ++index) {
+                    if (index != 0) {
+                        std::cout << " -> ";
+                    }
+                    std::cout << impact.alternative_route.road_ids[index];
+                }
+            }
+            std::cout << '\n';
+        }
         return 0;
     }
 
