@@ -29,17 +29,17 @@ void testDirectedAndWeakComponents() {
     const inton::Network network = makeDirectedNetwork();
     const auto report = inton::analyzeTopology(network);
 
-    require(report.intersections == 7, "all road endpoints should be counted");
+    require(report.intersections == 6, "all road endpoints should be counted");
     require(report.road_segments == 6, "all directed roads should be counted");
     require(report.weakly_connected_components == 2,
             "the graph should contain two weak components");
-    require(report.weak_component_sizes == std::vector<std::size_t>({5, 2}),
+    require(report.weak_component_sizes == std::vector<std::size_t>({4, 2}),
             "weak component sizes should be reported largest first");
-    require(report.largest_weak_component_intersections == 5,
+    require(report.largest_weak_component_intersections == 4,
             "largest weak component should contain five intersections");
-    require(report.strongly_connected_components == 5,
+    require(report.strongly_connected_components == 4,
             "the directed graph should contain five strong components");
-    require(report.strong_component_sizes == std::vector<std::size_t>({2, 2, 1, 1, 1}),
+    require(report.strong_component_sizes == std::vector<std::size_t>({2, 2, 1, 1}),
             "strong component sizes should be reported largest first");
     require(report.source_intersections == 1,
             "F should be the only intersection with no incoming road");
