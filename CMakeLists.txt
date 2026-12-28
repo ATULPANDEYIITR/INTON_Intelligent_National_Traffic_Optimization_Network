@@ -6,6 +6,8 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
+option(INTON_ENABLE_SANITIZERS "Enable AddressSanitizer and UndefinedBehaviorSanitizer" OFF)
+
 include(CTest)
 
 add_library(inton_core
@@ -17,6 +19,14 @@ target_include_directories(inton_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include
 
 add_executable(inton src/main.cpp)
 target_link_libraries(inton PRIVATE inton_core)
+
+if(INTON_ENABLE_SANITIZERS)
+    if(NOT CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+        message(FATAL_ERROR "INTON_ENABLE_SANITIZERS requires GCC or Clang")
+    endif()
+    target_compile_options(inton_core PUBLIC -fsanitize=address,undefined -fno-omit-frame-pointer)
+    target_link_options(inton_core PUBLIC -fsanitize=address,undefined)
+endif()
 
 if(MSVC)
     target_compile_options(inton_core PRIVATE /W4 /permissive-)
@@ -49,6 +59,8 @@ if(BUILD_TESTING)
     add_test(NAME scenario_unit_tests COMMAND inton_scenario_tests)
     add_test(NAME cli_demo COMMAND inton demo)
     add_test(NAME cli_validate_example COMMAND inton validate ${CMAKE_CURRENT_SOURCE_DIR}/examples/roads.csv)
+    add_test(NAME cli_resilience_example COMMAND inton resilience ${CMAKE_CURRENT_SOURCE_DIR}/examples/roads.csv A E)
+    add_test(NAME cli_scenario_example COMMAND inton scenario ${CMAKE_CURRENT_SOURCE_DIR}/examples/roads.csv A E 1.5)
 endif()
 
 install(TARGETS inton RUNTIME DESTINATION bin)
