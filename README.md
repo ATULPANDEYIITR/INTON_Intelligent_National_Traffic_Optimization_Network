@@ -167,7 +167,7 @@ Run the Python tests:
 python -m unittest discover -s tests -p "test_*.py" -v
 ```
 
-The GitHub Actions workflow runs the build, CTest suite, Python tests, sample-data validation, and CMake install check on Ubuntu and Windows for every branch push and for pull requests targeting `main`. CTest includes the network suite, scenario suite, analytics suite, and CLI smoke tests.
+The GitHub Actions workflow runs the build, CTest suite, Python tests, sample-data validation, and CMake install check on Ubuntu and Windows for every branch push and for pull requests targeting `main`. CTest includes the network suite, scenario suite, analytics suite, and CLI smoke tests. A separate CodeQL workflow analyzes C++ and Python on branch pushes, pull requests targeting `main`, and a weekly schedule. Dependabot checks GitHub Actions workflow dependencies weekly.
 
 ## Install and deployment
 

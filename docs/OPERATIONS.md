@@ -35,4 +35,4 @@ Copy the sample scenario CSV and replace road IDs and adjustment values with a r
 
 ## CI
 
-GitHub Actions builds and tests on Ubuntu and Windows for branch pushes and pull requests targeting main. The workflow verifies CMake configure/build, CTest, Python unit tests, sample CSV validation, and the CMake install target.
+GitHub Actions builds and tests on Ubuntu and Windows for branch pushes and pull requests targeting main. The workflow verifies CMake configure/build, CTest, Python unit tests, sample CSV validation, and the CMake install target. A separate CodeQL v4 workflow runs static analysis for C++ and Python on branch pushes and pull requests, with a weekly scheduled scan. Dependabot checks GitHub Actions workflow references weekly.

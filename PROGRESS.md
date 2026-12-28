@@ -56,7 +56,10 @@ The C++17 traffic-network CLI, Python CSV validator, sample scenario, tests, doc
 - Added network analytics, congestion-band classification, median/p95 segment travel-time metrics, deterministic bottleneck ranking, and the inton insights command.
 - Added analytics unit/CLI tests and expanded CMake test registration.
 - Updated CI to run on branch pushes and retain pull-request checks targeting main.
-- Commits on the branch: 026884d (scenario feature), 10db3aa (CMake/Actions expression correction), 1627a6c (zero-length route edge case), fae4a62 (network analytics).
-- The latest CI run for the feature branch is run #10 (52221893532) and was queued when this log entry was prepared. Earlier runs for superseded commits were cancelled by the concurrency setting.
-- No local build was run in this session. Remote CI results must be checked before marking these modules validated.
-- main remains unchanged; no pull request has been opened or merged yet.
+- Branch commits: 026884d (scenario feature), 10db3aa (CMake/Actions expression correction), 1627a6c (zero-length route edge case), fae4a62 (network analytics), c3508e2 (architecture/operations/roadmap documentation), c4c814c (CodeQL/Dependabot/security policy), 7bb48f0 (CodeQL expression correction), and 0c281b3 (CodeQL v4/manual C++ build).
+- Remote application validation: GitHub Actions run #10 (52221893532) completed successfully for source commit fae4a62. Ubuntu and Windows both passed CMake configure/build, all seven CTest targets, the eight Python validator tests, sample CSV validation, and the CMake install target.
+- The CodeQL workflow was corrected after an initial invalid-expression workflow failure; the final workflow uses CodeQL Action v4. The latest CI run #19 (52222349888) and CodeQL run #8 (52222349844) for head 0c281b3 were queued when this record was updated. No CodeQL result is claimed as passed.
+- No local build was run in this session. The successful GitHub Actions run performed the clean checkout, build, and test workflow.
+- Created pull request #2 against main. It is open, mergeable, and unmerged.
+- Remote comparison shows this branch is eight commits ahead of main and zero commits behind. The main head remains 7eb4776b0705096f5e1b00ca14ad3be8713e83c7.
+- No force push, default-branch update, merge, or changes to the backup-before-agent branch were made.
