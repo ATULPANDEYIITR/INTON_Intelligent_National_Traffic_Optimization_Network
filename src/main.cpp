@@ -1,4 +1,5 @@
 #include "inton/network.hpp"
+#include "inton/scenario.hpp"
 
 #include <iomanip>
 #include <iostream>
@@ -14,8 +15,9 @@ void printUsage(std::ostream& output) {
            << "  inton validate <roads.csv>\n"
            << "  inton analyze <roads.csv>\n"
            << "  inton route <roads.csv> <origin> <destination>\n"
+           << "  inton compare <roads.csv> <scenario.csv> <origin> <destination>\n"
            << "  inton --help\n\n"
-           << "CSV input is directed and must use the schema documented in README.md.\n";
+           << "CSV input is directed and must use the schemas documented in README.md.\n";
 }
 
 inton::Network makeDemoNetwork() {
@@ -65,6 +67,24 @@ void printRoute(const inton::RouteResult& route) {
               << "Estimated travel time: " << route.travel_time_minutes << " minutes\n";
 }
 
+void printScenarioComparison(const std::string& scenario_name,
+                             const inton::ScenarioComparison& comparison) {
+    std::cout << "Scenario: " << scenario_name << "\n\n"
+              << "Baseline route\n";
+    printRoute(comparison.baseline_route);
+    std::cout << "\nScenario route\n";
+    if (comparison.scenario_route) {
+        printRoute(*comparison.scenario_route);
+        std::cout << std::fixed << std::setprecision(2)
+                  << "\nTravel-time change: " << *comparison.travel_time_delta_minutes
+                  << " minutes (" << *comparison.travel_time_change_percent << "%)\n"
+                  << "Distance change: " << *comparison.distance_delta_km << " km\n";
+    } else {
+        std::cout << "NO DIRECTED ROUTE AVAILABLE AFTER SCENARIO ADJUSTMENTS\n";
+    }
+    std::cout << "Route changed: " << (comparison.route_changed ? "yes" : "no") << '\n';
+}
+
 int run(int argc, char** argv) {
     if (argc == 2 && (std::string(argv[1]) == "--help" || std::string(argv[1]) == "-h")) {
         printUsage(std::cout);
@@ -104,6 +124,13 @@ int run(int argc, char** argv) {
     if (command == "route" && argc == 5) {
         const inton::Network network = inton::loadNetworkCsv(argv[2]);
         printRoute(network.shortestRoute(argv[3], argv[4]));
+        return 0;
+    }
+    if (command == "compare" && argc == 6) {
+        const inton::Network network = inton::loadNetworkCsv(argv[2]);
+        const inton::TrafficScenario scenario = inton::loadScenarioCsv(argv[3]);
+        const auto comparison = inton::compareScenario(network, scenario, argv[4], argv[5]);
+        printScenarioComparison(scenario.name(), comparison);
         return 0;
     }
 

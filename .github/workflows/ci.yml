@@ -2,7 +2,6 @@ name: CI
 
 on:
   push:
-    branches: [main]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -11,13 +10,13 @@ permissions:
   contents: read
 
 concurrency:
-  group: inton-ci-${{ github.ref }}
+  group: inton-ci-\x24{{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   build-and-test:
-    name: Build and test (${{ matrix.os }})
-    runs-on: ${{ matrix.os }}
+    name: Build and test (\x24{{ matrix.os }})
+    runs-on: \x24{{ matrix.os }}
     timeout-minutes: 15
     strategy:
       fail-fast: false
@@ -47,3 +46,6 @@ jobs:
 
       - name: Validate sample data with Python
         run: python main.py validate examples/roads.csv
+
+      - name: Verify CMake install target
+        run: cmake --install build --config Release --prefix install

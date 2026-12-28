@@ -1,0 +1,3 @@
+road_id,closed,volume_multiplier,speed_multiplier,additional_delay_seconds
+R-AB,false,1.45,0.90,10
+R-CD,true,1.00,1.00,0
