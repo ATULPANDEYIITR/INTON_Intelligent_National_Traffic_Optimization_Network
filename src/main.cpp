@@ -1,11 +1,13 @@
 #include "inton/network.hpp"
 #include "inton/resilience.hpp"
 #include "inton/scenario.hpp"
+#include "inton/topology.hpp"
 
 #include <iomanip>
 #include <iostream>
 #include <stdexcept>
 #include <string>
+#include <vector>
 
 namespace {
 
@@ -18,6 +20,7 @@ void printUsage(std::ostream& output) {
            << "  inton route <roads.csv> <origin> <destination>\n"
            << "  inton resilience <roads.csv> <origin> <destination>\n"
            << "  inton scenario <roads.csv> <origin> <destination> <volume-multiplier>\n"
+           << "  inton topology <roads.csv>\n"
            << "  inton --help\n\n"
            << "CSV input is directed and must use the schema documented in README.md.\n";
 }
@@ -81,6 +84,23 @@ void printRoute(const inton::RouteResult& route) {
     std::cout << '\n' << std::fixed << std::setprecision(2)
               << "Distance: " << route.distance_km << " km\n"
               << "Estimated travel time: " << route.travel_time_minutes << " minutes\n";
+}
+
+void printComponentSizes(
+    const std::string& label,
+    const std::vector<std::size_t>& sizes) {
+    std::cout << label << ": ";
+    if (sizes.empty()) {
+        std::cout << "(none)";
+    } else {
+        for (std::size_t index = 0; index < sizes.size(); ++index) {
+            if (index != 0) {
+                std::cout << ", ";
+            }
+            std::cout << sizes[index];
+        }
+    }
+    std::cout << '\n';
 }
 
 int run(int argc, char** argv) {
@@ -174,6 +194,22 @@ int run(int argc, char** argv) {
                   << result.scenario_summary.congested_road_segments << '\n'
                   << "Scenario route:\n";
         printRoute(result.scenario_route);
+        return 0;
+    }
+    if (command == "topology" && argc == 3) {
+        const inton::Network network = inton::loadNetworkCsv(argv[2]);
+        const inton::NetworkTopologyReport report = inton::analyzeTopology(network);
+        std::cout << "INTON directed network topology\n"
+                  << "Intersections: " << report.intersections << '\n'
+                  << "Directed road segments: " << report.road_segments << '\n'
+                  << "Weakly connected components: " << report.weakly_connected_components << '\n'
+                  << "Largest weak component: " << report.largest_weak_component_intersections << " intersections\n"
+                  << "Strongly connected components: " << report.strongly_connected_components << '\n'
+                  << "Source intersections (in-degree 0): " << report.source_intersections << '\n'
+                  << "Sink intersections (out-degree 0): " << report.sink_intersections << '\n'
+                  << "Isolated intersections: " << report.isolated_intersections << '\n';
+        printComponentSizes("Weak component sizes", report.weak_component_sizes);
+        printComponentSizes("Strong component sizes", report.strong_component_sizes);
         return 0;
     }
 
