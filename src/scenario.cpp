@@ -272,6 +272,14 @@ ScenarioComparison compareScenario(const Network& network, const TrafficScenario
         }
     }
 
+    if (origin == destination) {
+        result.scenario_route = result.baseline_route;
+        result.travel_time_delta_minutes = 0.0;
+        result.travel_time_change_percent = 0.0;
+        result.distance_delta_km = 0.0;
+        return result;
+    }
+
     Network adjusted_network;
     for (const Road& original : network.roads()) {
         const auto adjustment_it = scenario.adjustments().find(original.id);

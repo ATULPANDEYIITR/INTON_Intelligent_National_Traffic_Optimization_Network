@@ -67,6 +67,24 @@ void testClosureCanMakeDestinationUnreachable() {
     require(comparison.route_changed, "an unavailable route is a route change");
 }
 
+void testZeroLengthComparisonWithClosedRoads() {
+    inton::Network network;
+    network.addRoad({"R-AB", "A", "B", 1.0, 60.0, 1000.0, 0.0, 0.0});
+    inton::TrafficScenario scenario("closed-network");
+    scenario.setRoadAdjustment("R-AB", {true, 1.0, 1.0, 0.0});
+
+    const auto comparison = inton::compareScenario(network, scenario, "A", "A");
+    require(comparison.scenario_route.has_value(),
+            "origin-to-itself route should remain available when incident roads are closed");
+    require(comparison.scenario_route->intersections.size() == 1 &&
+                comparison.scenario_route->intersections.front() == "A",
+            "zero-length scenario route should contain only the origin");
+    require(comparison.travel_time_delta_minutes.has_value() &&
+                *comparison.travel_time_delta_minutes == 0.0,
+            "zero-length route should have zero travel-time delta");
+    require(!comparison.route_changed, "zero-length route should not be marked as changed");
+}
+
 void testValidationAndUnknownRoads() {
     inton::TrafficScenario scenario("validation");
     requireThrows([&scenario]() {
@@ -104,6 +122,7 @@ int main(int argc, char** argv) {
     try {
         testSpeedAndDemandAdjustmentsChangeBestRoute();
         testClosureCanMakeDestinationUnreachable();
+        testZeroLengthComparisonWithClosedRoads();
         testValidationAndUnknownRoads();
         if (argc == 3) {
             testScenarioCsv(argv[1], argv[2]);
