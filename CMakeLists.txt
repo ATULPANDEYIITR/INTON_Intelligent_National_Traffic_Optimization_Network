@@ -12,7 +12,7 @@ add_library(inton_core
     src/network.cpp
     src/scenario.cpp
 )
-target_include_directories(inton_core PUBLIC \x24{CMAKE_CURRENT_SOURCE_DIR}/include)
+target_include_directories(inton_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 
 add_executable(inton src/main.cpp)
 target_link_libraries(inton PRIVATE inton_core)
@@ -35,7 +35,7 @@ if(BUILD_TESTING)
     endif()
     add_test(NAME network_unit_tests COMMAND inton_tests)
     add_test(NAME cli_demo COMMAND inton demo)
-    add_test(NAME cli_validate_example COMMAND inton validate \x24{CMAKE_CURRENT_SOURCE_DIR}/examples/roads.csv)
+    add_test(NAME cli_validate_example COMMAND inton validate ${CMAKE_CURRENT_SOURCE_DIR}/examples/roads.csv)
 
     add_executable(inton_scenario_tests tests/test_scenario.cpp)
     target_link_libraries(inton_scenario_tests PRIVATE inton_core)
@@ -47,14 +47,14 @@ if(BUILD_TESTING)
     add_test(
         NAME scenario_unit_tests
         COMMAND inton_scenario_tests
-            \x24{CMAKE_CURRENT_SOURCE_DIR}/examples/scenarios/peak-hour.csv
-            \x24{CMAKE_CURRENT_SOURCE_DIR}/examples/roads.csv
+            ${CMAKE_CURRENT_SOURCE_DIR}/examples/scenarios/peak-hour.csv
+            ${CMAKE_CURRENT_SOURCE_DIR}/examples/roads.csv
     )
     add_test(
         NAME cli_compare_example
         COMMAND inton compare
-            \x24{CMAKE_CURRENT_SOURCE_DIR}/examples/roads.csv
-            \x24{CMAKE_CURRENT_SOURCE_DIR}/examples/scenarios/peak-hour.csv
+            ${CMAKE_CURRENT_SOURCE_DIR}/examples/roads.csv
+            ${CMAKE_CURRENT_SOURCE_DIR}/examples/scenarios/peak-hour.csv
             A E
     )
 endif()
