@@ -46,3 +46,17 @@ The C++17 traffic-network CLI, Python CSV validator, sample scenario, tests, doc
 1. When a tag-capable GitHub interface is available, optionally create a backup tag at original commit `0d652abbcdd52fc25f38fbb99ece97e7a108fa3f` and a release tag after review.
 2. A human operator can perform a local clean-clone README-only check where network access to GitHub is available.
 3. Add live data integrations only as a separate, evidence-backed project phase with operational safety requirements.
+
+
+## Development branch update - 2026-12-28
+
+- Created feat/incident-aware-scenario-engine from the then-current main head without changing main.
+- Added scenario domain types, strict scenario CSV loading, road closure/adjustment evaluation, baseline comparison, and the inton compare command.
+- Added the synthetic examples/scenarios/peak-hour.csv fixture and scenario unit/CLI tests.
+- Added network analytics, congestion-band classification, median/p95 segment travel-time metrics, deterministic bottleneck ranking, and the inton insights command.
+- Added analytics unit/CLI tests and expanded CMake test registration.
+- Updated CI to run on branch pushes and retain pull-request checks targeting main.
+- Commits on the branch: 026884d (scenario feature), 10db3aa (CMake/Actions expression correction), 1627a6c (zero-length route edge case), fae4a62 (network analytics).
+- The latest CI run for the feature branch is run #10 (52221893532) and was queued when this log entry was prepared. Earlier runs for superseded commits were cancelled by the concurrency setting.
+- No local build was run in this session. Remote CI results must be checked before marking these modules validated.
+- main remains unchanged; no pull request has been opened or merged yet.

@@ -10,6 +10,9 @@ The repository contains a C++17 command-line application and a small Python CSV 
 - BPR-style road travel-time estimation using distance, speed, volume, capacity, and signal delay.
 - Network summary with intersection count, road-segment count, summed segment volume, and maximum volume/capacity ratio.
 - Congestion report for road segments with a volume/capacity (V/C) ratio of at least `0.85`.
+- Incident/scenario overlays for road closures, adjusted demand, adjusted speed, and additional delay without mutating the baseline network.
+- Baseline-versus-scenario route comparisons, including route changes, travel-time deltas, and unreachable-destination reporting.
+- Network performance insights: congestion-band distribution, average V/C, median and p95 segment travel time, and ranked bottlenecks.
 - Strict CSV schema and numeric validation in both the C++ application and Python helper.
 - Deterministic sample network, automated C++ tests, Python unit tests, and CI on Linux and Windows.
 - No third-party runtime libraries or paid services.
@@ -63,6 +66,18 @@ Find a congestion-aware route between two intersection IDs:
 ./build/inton route examples/roads.csv A E
 ```
 
+Compare the baseline route with a traffic scenario containing road-level changes:
+
+```bash
+./build/inton compare examples/roads.csv examples/scenarios/peak-hour.csv A E
+```
+
+Review congestion distribution and the highest-pressure road segments:
+
+```bash
+./build/inton insights examples/roads.csv 5
+```
+
 On Windows, the executable is typically `build/Release/inton.exe` when using Visual Studio. Use `-h` or `--help` for the command summary.
 
 Validate a CSV using Python's standard library:
@@ -93,6 +108,26 @@ R-AB,A,B,4.0,40.0,1600.0,1500.0,20.0
 
 Roads are **directed**. Add a second row for the reverse direction of a two-way road. CSV fields may be quoted; identifiers containing commas should be quoted. The C++ loader expects UTF-8 input and supports a UTF-8 byte-order mark on the header.
 
+## Traffic scenario CSV format
+
+A scenario file describes adjustments by road ID. The exact header is:
+
+```csv
+road_id,closed,volume_multiplier,speed_multiplier,additional_delay_seconds
+R-AB,false,1.45,0.90,10
+R-CD,true,1.00,1.00,0
+```
+
+The closed field accepts true, false, 1, or 0. A closed road is removed from the scenario network. Otherwise, the supplied volume and speed are multiplied by their respective factors and the extra delay is added to the original signal delay. Multipliers must be finite; the volume multiplier may be zero, while the speed multiplier must be greater than zero. Additional delay must be finite and non-negative. Every referenced road ID must exist in the base network, and duplicate adjustments are rejected. Scenario files must contain at least one adjustment. The scenario name is derived from the file name.
+
+The compare command reports the base route and adjusted route. When closures disconnect the destination, it explicitly reports that no directed route is available; travel-time deltas are omitted in that case. The base Network is never mutated. The example scenario is synthetic fixture data, not a live incident feed.
+
+## Network performance insights
+
+The insights command calculates the average V/C ratio, median segment travel-time estimate, nearest-rank p95 segment travel-time estimate, and the sum of segment travel-time estimates. It also groups roads into transparent heuristic bands: free-flow below 0.60, moderate from 0.60 to below 0.85, congested from 0.85 to below 1.00, and oversaturated at or above 1.00. The bottleneck list is sorted by descending V/C, then estimated segment travel time, then road ID for deterministic output. These bands are reporting heuristics, not calibrated traffic-management standards.
+
+The sum of segment travel times is a network diagnostic, not the travel time for a vehicle traversing the network. Median and p95 are statistics across road segments and must not be interpreted as trip-time percentiles.
+
 ## Travel-time model
 
 For each segment, INTON calculates estimated travel time in minutes as:
@@ -107,10 +142,12 @@ The reported network volume is the sum of the supplied volumes across road segme
 
 - `include/inton/network.hpp`: public road, route, summary, and network interfaces.
 - `src/network.cpp`: input validation, CSV loading, congestion metrics, and shortest-path calculation.
+- `include/inton/scenario.hpp` and `src/scenario.cpp`: scenario overlays, scenario CSV validation, reachability checks, and baseline comparisons.
+- `include/inton/analytics.hpp` and `src/analytics.cpp`: congestion classification, segment-time statistics, and bottleneck ranking.
 - `src/main.cpp`: command-line interface and synthetic demo scenario.
 - `main.py`: standard-library CSV validation helper.
 - `examples/roads.csv`: reproducible synthetic road network.
-- `tests/`: C++ unit/integration checks and Python validator tests.
+- `tests/`: C++ network, scenario, and analytics checks; CLI smoke tests; and Python validator tests.
 
 ## Configuration
 
@@ -130,7 +167,7 @@ Run the Python tests:
 python -m unittest discover -s tests -p "test_*.py" -v
 ```
 
-The GitHub Actions workflow runs the build, CTest suite, and Python tests on Ubuntu and Windows for pushes and pull requests targeting `main`.
+The GitHub Actions workflow runs the build, CTest suite, Python tests, sample-data validation, and CMake install check on Ubuntu and Windows for every branch push and for pull requests targeting `main`. CTest includes the network suite, scenario suite, analytics suite, and CLI smoke tests.
 
 ## Install and deployment
 
