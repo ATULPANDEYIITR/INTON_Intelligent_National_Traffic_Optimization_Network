@@ -1,5 +1,6 @@
 #include "inton/network.hpp"
 #include "inton/resilience.hpp"
+#include "inton/scenario.hpp"
 
 #include <iomanip>
 #include <iostream>
@@ -16,6 +17,7 @@ void printUsage(std::ostream& output) {
            << "  inton analyze <roads.csv>\n"
            << "  inton route <roads.csv> <origin> <destination>\n"
            << "  inton resilience <roads.csv> <origin> <destination>\n"
+           << "  inton scenario <roads.csv> <origin> <destination> <volume-multiplier>\n"
            << "  inton --help\n\n"
            << "CSV input is directed and must use the schema documented in README.md.\n";
 }
@@ -31,6 +33,20 @@ inton::Network makeDemoNetwork() {
     network.addRoad({"R-CE", "C", "E", 7.0, 60.0, 2200.0, 900.0, 10.0});
     network.addRoad({"R-BE", "B", "E", 6.0, 50.0, 1600.0, 700.0, 15.0});
     return network;
+}
+
+double parseMultiplier(const std::string& raw_value) {
+    std::size_t consumed = 0;
+    double value = 0.0;
+    try {
+        value = std::stod(raw_value, &consumed);
+    } catch (const std::exception&) {
+        throw std::invalid_argument("volume multiplier must be a finite number");
+    }
+    if (consumed != raw_value.size()) {
+        throw std::invalid_argument("volume multiplier must be a finite number");
+    }
+    return value;
 }
 
 void printSummary(const inton::Network& network) {
@@ -138,6 +154,26 @@ int run(int argc, char** argv) {
             }
             std::cout << '\n';
         }
+        return 0;
+    }
+    if (command == "scenario" && argc == 6) {
+        const inton::Network network = inton::loadNetworkCsv(argv[2]);
+        const double multiplier = parseMultiplier(argv[5]);
+        const inton::TrafficScenarioResult result =
+            inton::evaluateVolumeScenario(network, argv[3], argv[4], multiplier);
+        std::cout << "INTON static traffic-volume sensitivity scenario\n"
+                  << "Volume multiplier: " << std::fixed << std::setprecision(2)
+                  << result.volume_multiplier << "x\n"
+                  << "Baseline travel time: " << result.baseline_route.travel_time_minutes << " minutes\n"
+                  << "Scenario travel time: " << result.scenario_route.travel_time_minutes << " minutes\n"
+                  << "Travel-time change: " << result.travel_time_change_minutes << " minutes ("
+                  << result.travel_time_change_percent << "%)\n"
+                  << "Scenario maximum V/C: "
+                  << result.scenario_summary.maximum_volume_capacity_ratio << '\n'
+                  << "Scenario congested segments: "
+                  << result.scenario_summary.congested_road_segments << '\n'
+                  << "Scenario route:\n";
+        printRoute(result.scenario_route);
         return 0;
     }
 

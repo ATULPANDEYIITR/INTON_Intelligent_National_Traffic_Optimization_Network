@@ -79,9 +79,10 @@ NetworkResilienceReport analyzeSingleRoadFailures(
             impact.delay_percent = percentageIncrease(
                 impact.baseline_travel_time_minutes,
                 impact.alternative_travel_time_minutes);
-        } catch (const std::exception&) {
-            // Removing a road can also remove an otherwise isolated endpoint.
-            // Both cases mean that this outage leaves no usable route.
+        } catch (const std::invalid_argument&) {
+            impact.route_available = false;
+            ++report.disconnected_failures;
+        } catch (const std::runtime_error&) {
             impact.route_available = false;
             ++report.disconnected_failures;
         }
