@@ -8,9 +8,10 @@ All notable project changes are recorded here.
 
 - C++ network-resilience module that evaluates independent single-road outages, computes replacement routes, and ranks critical failures by disconnection and added travel time.
 - Static traffic-volume sensitivity module with finite, non-negative volume scaling, route recalculation, and network summary comparison.
+- Directed topology analysis with weak/strong component sizes and source/sink intersection metrics.
 - `resilience` and `scenario` CLI commands.
-- Dedicated C++ tests for route detours, disconnected networks, same-origin routes, sensitivity-driven route changes, invalid multipliers, and numeric overflow.
-- CTest integration checks for the resilience and scenario commands.
+- Dedicated C++ tests for route detours, disconnected networks, same-origin routes, sensitivity-driven route changes, invalid multipliers, numeric overflow, and directed connectivity structures.
+- CTest integration checks for the resilience, scenario, and topology commands.
 - Optional GCC/Clang AddressSanitizer and UndefinedBehaviorSanitizer configuration.
 - CodeQL analysis workflow for C++ and Python, plus weekly Dependabot updates for GitHub Actions.
 - Strict Python CSV parsing and tests for quoted identifiers, malformed quoted values, and missing columns.

@@ -6,14 +6,16 @@ This roadmap distinguishes shipped functionality from future opportunities. Plan
 
 - Static single-road outage analysis with alternative route calculation and impact ranking.
 - Uniform traffic-volume sensitivity analysis.
-- CLI coverage for resilience and sensitivity commands.
+- CLI coverage for resilience, sensitivity, and topology commands.
+- Directed weak/strong connectivity diagnostics with component-size, source, and sink reporting.
 - Strict Python CSV parsing and malformed-quote tests.
 - Optional sanitizer build, CodeQL workflows, and Dependabot configuration.
 
 ## Priority 1: analytical depth
 
-1. K-shortest loopless route alternatives with deterministic tie-breaking.
-2. Directed-graph reachability and weakly/strongly connected component diagnostics.
+1. ~~Directed graph component and connectivity diagnostics~~ **Completed**: weak and strong components, degree-zero sources/sinks, and deterministic component sizes.
+
+2. K-shortest loopless route alternatives with deterministic tie-breaking.
 3. Bridge and cut-vertex analysis with explicit treatment of directed networks.
 4. Bounded combinations of simultaneous road failures.
 5. Batch scenario definitions with named volume multipliers.

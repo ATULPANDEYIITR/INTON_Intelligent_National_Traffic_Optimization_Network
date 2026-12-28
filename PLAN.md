@@ -11,8 +11,8 @@ INTON remains a dependency-free C++17 command-line application with a Python sta
 3. **Cross-platform CI:** Ubuntu and Windows build/test matrix, sample-data validation, and install-target verification.
 4. **Single-road resilience analysis:** independent segment-outage evaluation, replacement-route calculation, disconnected-route reporting, and impact ranking.
 5. **Traffic-volume sensitivity:** finite non-negative uniform volume multiplier, scenario network construction, route recalculation, and travel-time/V/C comparison.
-6. **Input and supply-chain quality:** strict Python CSV parsing, malformed-quote tests, CodeQL analysis for C++/Python, Dependabot Actions updates, and optional sanitizers.
-7. **Engineering documentation:** README, architecture guide, traffic model notes, operations guide, contributor guide, and prioritized roadmap.
+7. **Input and supply-chain quality:** strict Python CSV parsing, malformed-quote tests, CodeQL analysis for C++/Python, Dependabot Actions updates, and optional sanitizers.
+8. **Engineering documentation:** README, architecture guide, traffic model notes, operations guide, contributor guide, and prioritized roadmap.
 
 ## Development roadmap
 

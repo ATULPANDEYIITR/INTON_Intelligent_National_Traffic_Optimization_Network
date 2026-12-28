@@ -1,6 +1,6 @@
 # INTON: Intelligent National Traffic Optimization Network
 
-INTON is a local, dependency-free traffic-network analysis tool. It models a directed road network, estimates road travel time from supplied traffic volume and capacity, reports congested segments, finds minimum-time routes, evaluates single-road outages, and measures the route impact of traffic-volume scenarios.
+INTON is a local, dependency-free traffic-network analysis tool. It models a directed road network, estimates road travel time from supplied traffic volume and capacity, reports congested segments, finds minimum-time routes, evaluates single-road outages, measures traffic-volume sensitivity, and diagnoses network connectivity.
 
 The repository contains a C++17 command-line application and a Python CSV validator. The bundled scenario is synthetic and is intended for demonstration and testing. INTON does not connect to live traffic feeds, control road signals, or provide operational navigation advice.
 
@@ -12,6 +12,7 @@ The repository contains a C++17 command-line application and a Python CSV valida
 - Congestion report for road segments with a volume/capacity (V/C) ratio of at least `0.85`.
 - Single-road outage analysis: removes each segment independently, recalculates the route, and ranks disconnected or delayed scenarios.
 - Static traffic-volume sensitivity: scales supplied road volumes by a finite, non-negative multiplier and recalculates the fastest route.
+- Directed topology diagnostics: weakly connected components, strongly connected components, source/sink intersections, and component sizes.
 - Strict CSV schema and numeric validation in both the C++ application and Python helper.
 - Deterministic sample network, C++ unit and CLI integration tests, Python unit tests, and cross-platform CI.
 - Optional AddressSanitizer/UndefinedBehaviorSanitizer builds and CodeQL security analysis.
@@ -82,6 +83,14 @@ Evaluate a uniform traffic-volume sensitivity scenario. The multiplier is a fini
 
 The scenario report compares baseline and adjusted travel time, reports the time change and adjusted network V/C summary, and prints the selected scenario route. Capacities, speeds, signal delays, and the road topology remain unchanged.
 
+Inspect directed and weak network connectivity:
+
+```bash
+./build/inton topology examples/roads.csv
+```
+
+The topology report distinguishes weak connectivity (roads treated as undirected links) from strong connectivity (all paths must respect the recorded road directions). It also lists source and sink intersections and component sizes. Only intersections appearing as road endpoints are represented by the current network model.
+
 On Windows, the executable is typically `build/Release/inton.exe` when using Visual Studio. Use `-h` or `--help` for the command summary.
 
 Validate a CSV using Python's standard library:
@@ -125,9 +134,10 @@ The reported network volume is the sum of the supplied volumes across road segme
 ## Architecture
 
 - `include/inton/network.hpp`: public road, route, summary, and network interfaces.
-- `src/network.cpp`: road validation, CSV loading, congestion metrics, and shortest-path calculation.
+- `src/network.cpp`: road validation, CSV loading, congestion metrics, static travel-time model, and shortest-path calculation.
 - `include/inton/resilience.hpp` and `src/resilience.cpp`: independent single-road outage analysis and impact ranking.
 - `include/inton/scenario.hpp` and `src/scenario.cpp`: uniform volume-scaling sensitivity analysis.
+- `include/inton/topology.hpp` and `src/topology.cpp`: weak and strong connectivity, component sizes, and source/sink counts.
 - `src/main.cpp`: command-line interface and synthetic demo scenario.
 - `main.py`: standard-library CSV validation helper.
 - `examples/roads.csv`: reproducible synthetic road network.
@@ -188,4 +198,4 @@ The resulting `bin/inton` executable (or platform-specific executable name) can 
 
 ## Scope and limitations
 
-INTON currently performs deterministic, static network analysis for a supplied snapshot. Single-road outage cases are evaluated independently; surviving road volumes are not redistributed. Volume sensitivity applies one uniform multiplier and does not assign demand. The application does not ingest GPS or sensor streams, infer missing traffic counts, model queues or time-dependent signal phases, learn from historical data, or actuate traffic infrastructure. Those capabilities require verified datasets, domain calibration, and a separately reviewed operational safety design.
+INTON currently performs deterministic, static network analysis for a supplied snapshot. Single-road outage cases are evaluated independently; surviving road volumes are not redistributed. Volume sensitivity applies one uniform multiplier and does not assign demand. Topology diagnostics analyze only intersections represented by road endpoints. The application does not ingest GPS or sensor streams, infer missing traffic counts, model queues or time-dependent signal phases, learn from historical data, or actuate traffic infrastructure. Those capabilities require verified datasets, domain calibration, and a separately reviewed operational safety design.

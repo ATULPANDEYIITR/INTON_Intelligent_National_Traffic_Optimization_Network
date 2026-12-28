@@ -21,6 +21,8 @@ Network graph (roads + outgoing adjacency)
    |
    +--> Traffic-volume sensitivity scenario
    |
+   +--> Directed topology diagnostics
+   |
    v
 CLI output
 ```
@@ -35,6 +37,8 @@ CLI output
 | `src/resilience.cpp` | Remove one road at a time, recompute route, record disconnection/delay, and rank results |
 | `include/inton/scenario.hpp` | Traffic scenario result contract |
 | `src/scenario.cpp` | Scale supplied traffic volumes, rebuild a scenario graph, and compare route and summary metrics |
+| `include/inton/topology.hpp` | Topology report and connectivity analysis interface |
+| `src/topology.cpp` | Weak components, Kosaraju strongly connected components, source/sink degree counts |
 | `src/main.cpp` | CLI argument handling and human-readable output |
 | `main.py` | Strict CSV validation using Python's standard library |
 
@@ -57,6 +61,16 @@ Each outage is independent. It does not remove multiple roads simultaneously or 
 The sensitivity service validates a finite, non-negative multiplier, copies the supplied road records, scales every volume, and builds a separate network. It returns baseline and scenario routes, scenario network summary, and travel-time change.
 
 The scenario holds road capacity, free-flow speed, signal delay, and topology constant. It is a controlled sensitivity calculation, not a trip-assignment or traffic prediction engine.
+
+## Topology diagnostics
+
+Topology analysis derives the node set from road endpoints. It reports:
+- weakly connected components, treating every directed edge as an undirected connection;
+- strongly connected components, respecting road direction using an iterative Kosaraju traversal;
+- the size of each component, largest first;
+- source intersections (zero in-degree) and sink intersections (zero out-degree).
+
+Traversal is iterative to avoid recursion-depth failures on large networks. Component sizes are sorted deterministically. The current road model cannot represent a node with no incident edge, so an isolated intersection that is not present in any road record cannot appear in the report.
 
 ## Extension boundaries
 

@@ -54,3 +54,10 @@ The sample file in `examples/roads.csv` is synthetic. It is suitable for repeata
 - calibration dataset and held-out validation period.
 
 Do not use synthetic examples or uncalibrated estimates for live traffic control, emergency response, or public navigation decisions.
+
+
+## Topology metrics
+
+Topology diagnostics are independent of the travel-time model. Weak components ignore road direction when determining whether intersections are connected by any sequence of roads. Strong components require a directed path in each direction between every pair of intersections in the component.
+
+Source intersections have zero incoming degree. Sink intersections have zero outgoing degree. The current road-record data model only materializes nodes that appear as an endpoint, so isolated nodes with no road records are not representable.

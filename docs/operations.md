@@ -21,6 +21,7 @@ inton analyze <roads.csv>
 inton route <roads.csv> <origin> <destination>
 inton resilience <roads.csv> <origin> <destination>
 inton scenario <roads.csv> <origin> <destination> <volume-multiplier>
+inton topology <roads.csv>
 ```
 
 Use directed road rows. A two-way physical road requires two records, one for each direction. Keep source units consistent with the CSV schema.
