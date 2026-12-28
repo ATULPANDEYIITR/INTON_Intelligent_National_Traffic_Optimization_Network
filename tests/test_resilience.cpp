@@ -1,5 +1,6 @@
 #include "inton/resilience.hpp"
 
+#include <algorithm>
 #include <cmath>
 #include <exception>
 #include <iostream>
@@ -39,9 +40,9 @@ void testFailureReroutesAndRanksCriticalRoadFirst() {
     const auto report = inton::analyzeSingleRoadFailures(network, "A", "B");
 
     require(report.evaluated_road_failures == 4, "every road should be evaluated");
-    require(report.disconnected_failures == 1, "isolated-road outage should disconnect its own endpoints only");
-    require(report.failures.front().failed_road_id == "R-X-Y",
-            "the only outage that removes endpoint reachability should rank first");
+    require(report.disconnected_failures == 0, "the A-to-B route should survive every single-road outage in this scenario");
+    require(report.failures.front().failed_road_id == "R-AB",
+            "the direct route road should rank first because its outage creates the largest delay");
     const auto direct_failure = std::find_if(
         report.failures.begin(), report.failures.end(),
         [](const auto& impact) { return impact.failed_road_id == "R-AB"; });
