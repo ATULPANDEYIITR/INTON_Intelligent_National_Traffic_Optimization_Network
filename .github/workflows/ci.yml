@@ -18,7 +18,7 @@ jobs:
   build-and-test:
     name: Build and test (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
@@ -26,10 +26,10 @@ jobs:
 
     steps:
       - name: Check out source
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
@@ -39,7 +39,7 @@ jobs:
       - name: Build
         run: cmake --build build --config Release --parallel 2
 
-      - name: Run C++ tests and CLI smoke checks
+      - name: Run C++ tests and CLI integration checks
         run: ctest --test-dir build -C Release --output-on-failure
 
       - name: Run Python validator tests
@@ -47,3 +47,23 @@ jobs:
 
       - name: Validate sample data with Python
         run: python main.py validate examples/roads.csv
+
+      - name: Verify install target
+        run: cmake --install build --config Release --prefix install-prefix
+
+  sanitizers:
+    name: Address and undefined-behavior sanitizers
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+
+      - name: Configure sanitizer build
+        run: cmake -S . -B build-sanitized -DCMAKE_BUILD_TYPE=Debug -DINTON_ENABLE_SANITIZERS=ON
+
+      - name: Build sanitizer targets
+        run: cmake --build build-sanitized --parallel 2
+
+      - name: Run sanitizer test suite
+        run: ctest --test-dir build-sanitized --output-on-failure

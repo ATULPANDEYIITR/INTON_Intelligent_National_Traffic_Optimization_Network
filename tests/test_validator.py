@@ -1,3 +1,4 @@
+import csv
 import tempfile
 import unittest
 from pathlib import Path
@@ -54,6 +55,20 @@ class ValidateRoadsCsvTests(unittest.TestCase):
 
     def test_rejects_extra_columns(self):
         path = self.write_csv(HEADER + "R-1,A,B,1.2,40,1200,500,12,extra\n")
+        with self.assertRaisesRegex(ValidationError, "exactly 8 columns"):
+            validate_roads_csv(path)
+
+    def test_accepts_quoted_road_identifier(self):
+        path = self.write_csv(HEADER + '"R,1",A,B,1.2,40,1200,500,12\n')
+        self.assertEqual(validate_roads_csv(path), 1)
+
+    def test_rejects_malformed_quoted_field(self):
+        path = self.write_csv(HEADER + 'R-1,"A,B,1.2,40,1200,500,12\n')
+        with self.assertRaises(csv.Error):
+            validate_roads_csv(path)
+
+    def test_rejects_missing_columns(self):
+        path = self.write_csv(HEADER + 'R-1,A,B,1.2,40,1200,500\n')
         with self.assertRaisesRegex(ValidationError, "exactly 8 columns"):
             validate_roads_csv(path)
 

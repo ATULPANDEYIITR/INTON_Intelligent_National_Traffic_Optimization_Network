@@ -62,7 +62,7 @@ def validate_roads_csv(path: str) -> int:
         raise ValidationError("cannot open CSV file '{}': {}".format(source, exc)) from exc
 
     with handle:
-        reader = csv.DictReader(handle)
+        reader = csv.DictReader(handle, strict=True)
         if reader.fieldnames != EXPECTED_COLUMNS:
             raise ValidationError(
                 "CSV header must be exactly: {}".format(",".join(EXPECTED_COLUMNS))
@@ -121,7 +121,7 @@ def main(argv: Iterable[str] = None) -> int:
     args = build_parser().parse_args(argv)
     try:
         count = validate_roads_csv(args.csv_file)
-    except (OSError, csv.Error, ValidationError) as exc:
+    except (OSError, UnicodeError, csv.Error, ValidationError) as exc:
         print("error: {}".format(exc), file=sys.stderr)
         return 2
     print("VALID: {} road segments in {}".format(count, args.csv_file))
