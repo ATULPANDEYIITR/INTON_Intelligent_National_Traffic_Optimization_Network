@@ -1,28 +1,61 @@
-# INTON implementation plan
+# INTON development plan
 
-## Definition of done
+## Project baseline
 
-- [x] Preserve the original repository state before changing project files (the `backup-before-agent` branch points to the original state; Git tag creation is unavailable through the connected GitHub actions).
-- [x] Establish the project's scope as a dependency-free C++17 static traffic-network analysis CLI with a Python CSV validator.
-- [x] Validate road inputs, rejecting malformed and non-finite values, duplicate IDs, invalid dimensions, and self-loops.
-- [x] Implement a directed congestion-aware shortest-route calculation.
-- [x] Report network summary metrics and congested road segments.
-- [x] Include a synthetic, reproducible example scenario.
-- [x] Add C++ automated tests and Python CSV-validator tests.
-- [x] Document setup, commands, schema, assumptions, architecture, deployment, and troubleshooting.
-- [x] Add CI for build and tests on supported operating systems.
-- [ ] Verify a fresh local clone by following only the README (local clone is blocked because the execution environment cannot resolve `github.com`; GitHub Actions did run a clean checkout and the documented build/test/install commands passed).
-- [x] Confirm a successful GitHub Actions run after the final implementation and CI changes (run #3 passed on Ubuntu and Windows).
-- [ ] Create a release tag (tag and release creation are not exposed by the available GitHub connection).
+INTON remains a dependency-free C++17 command-line application with a Python standard-library CSV validator. Its data boundary is a directed road CSV. It is not a hosted service, live traffic platform, or signal-control system.
 
-## Prioritized milestones
+## Completed engineering milestones
 
-1. **Core engine:** road model, strict CSV loading, validation, congestion metrics, route selection, and CLI. Completed in commit `d8856d2`.
-2. **Quality gates:** deterministic example data, C++ tests, Python validator and tests, warning-enabled builds. Completed; CTest passed 3/3 and Python unittest passed 8/8 in local verification and in cross-platform CI.
-3. **Operational documentation:** README, configuration example, changelog, and continuity log. Completed in commit `37ee2e1`, with final CI/progress status recorded in the latest documentation update.
-4. **Automation:** GitHub Actions build and test workflow on Ubuntu and Windows. Completed; actions refreshed and install verification added in commit `0dc0927`; GitHub Actions run #3 passed on both platforms.
-5. **Final verification:** CI complete. A local fresh clone, Git backup tag, and release tag remain blocked by the available execution/connector capabilities.
+1. **Core network engine:** directed road model, strict numeric and identifier validation, CSV ingestion, V/C metrics, BPR-style travel-time estimates, and Dijkstra routing.
+2. **Initial quality gates:** deterministic example data, C++ unit tests, Python validator tests, warning-enabled build, and CTest smoke checks.
+3. **Cross-platform CI:** Ubuntu and Windows build/test matrix, sample-data validation, and install-target verification.
+4. **Single-road resilience analysis:** independent segment-outage evaluation, replacement-route calculation, disconnected-route reporting, and impact ranking.
+5. **Traffic-volume sensitivity:** finite non-negative uniform volume multiplier, scenario network construction, route recalculation, and travel-time/V/C comparison.
+6. **Input and supply-chain quality:** strict Python CSV parsing, malformed-quote tests, CodeQL analysis for C++/Python, Dependabot Actions updates, and optional sanitizers.
+7. **Engineering documentation:** README, architecture guide, traffic model notes, operations guide, contributor guide, and prioritized roadmap.
+
+## Development roadmap
+
+| Priority | Area | Opportunity | Acceptance evidence |
+|---|---|---|---|
+| P0 | Analytics | Single-road outage analysis | Per-road failure report and disconnection/delay tests |
+| P0 | Analytics | Uniform traffic-volume sensitivity | Scenario route and V/C tests |
+| P0 | Testing | CLI integration coverage | CTest commands exercise both new commands |
+| P0 | QA | Sanitizer build | Linux ASan/UBSan CTest job |
+| P0 | Security | Static source analysis | CodeQL workflow for C++ and Python |
+| P1 | Routing | K-shortest loopless alternative routes | Deterministic route alternatives and path-validity tests |
+| P1 | Graph analytics | Bridge and cut-vertex diagnostics | Directed/undirected semantics explicitly specified and tested |
+| P1 | Analytics | Multi-link outage combinations | Bounded scenario count and combinatorial test fixtures |
+| P1 | Reporting | JSON output for summary, route, and scenario commands | Schema version and parser tests |
+| P1 | Reporting | CSV export of resilience/sensitivity results | Stable headers and round-trip tests |
+| P1 | Simulation | Batch scenario comparison | Named input scenarios and comparable outputs |
+| P1 | Performance | Reproducible large-graph benchmarks | Generated graph sizes, run-time and memory baselines |
+| P1 | QA | CSV parser fuzz/property tests | Seeded regression corpus and sanitizer integration |
+| P1 | Modelling | Travel-time calibration workflow | Measured observations, calibration split, error metrics |
+| P2 | Modelling | Time-of-day traffic profiles | Explicit time buckets and no implicit live-data claims |
+| P2 | Modelling | Stochastic travel-time estimates | Distribution assumptions and reproducible seeds |
+| P2 | Simulation | Origin-destination demand assignment | Documented assignment procedure and convergence tests |
+| P2 | Simulation | Queue and spillback model | Validated queue conservation and stability tests |
+| P2 | Signal modelling | Signal-phase timing profiles | Explicit phase input schema and timing invariants |
+| P2 | Data | Historical traffic snapshots | Versioned schema and timestamp/quality metadata |
+| P2 | GIS | GeoJSON import/export | Coordinate reference and geometry validation |
+| P2 | Integration | External feed adapter boundary | Provider-independent interface and recorded data provenance |
+| P2 | Engineering | Stable library/API error model | Typed error categories and compatibility tests |
+| P3 | Platform | Optional HTTP API facade | Separate deployment design, auth, rate limits, and threat model |
+| P3 | Data | Optional spatial/database adapter | Evidence-backed storage use case and migrations |
+| P3 | Delivery | Reproducible release packaging | Versioned artifacts, checksums, and release notes |
+| P3 | Supply chain | SBOM and artifact provenance | Generated SPDX/CycloneDX inventory and attestations |
+
+## Definition of done for future work
+
+- Preserve existing command behavior unless a documented compatibility change is required.
+- Add focused unit and CLI integration tests with every feature.
+- Validate malformed, boundary, and extreme numeric inputs.
+- Run the cross-platform build/test matrix; run sanitizers for C++ changes.
+- Update README and the relevant model/operations documentation.
+- Keep traffic assumptions explicit and never represent synthetic values as live observations.
+- Use a separate feature branch and pull request. Do not merge without review.
 
 ## Scope decisions
 
-The repository was an initialization stub with a C++17 CMake target and a Python placeholder. INTON is delivered as a local static network-analysis tool, not as a live traffic-control platform. There are no credentials, real traffic datasets, deployment target, or third-party dependencies in the repository. No live integrations, paid services, or unvalidated operational claims are introduced.
+The static model is intentionally transparent and deterministic. Live traffic ingestion, signal actuation, public-facing navigation, and hosted deployment are deferred until verified data sources, operational requirements, cybersecurity controls, and safety validation are available.
