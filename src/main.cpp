@@ -1,7 +1,10 @@
+#include "inton/analytics.hpp"
 #include "inton/network.hpp"
+#include "inton/scenario.hpp"
 
 #include <iomanip>
 #include <iostream>
+#include <limits>
 #include <stdexcept>
 #include <string>
 
@@ -13,9 +16,11 @@ void printUsage(std::ostream& output) {
            << "  inton demo\n"
            << "  inton validate <roads.csv>\n"
            << "  inton analyze <roads.csv>\n"
+           << "  inton insights <roads.csv> [top_n]\n"
            << "  inton route <roads.csv> <origin> <destination>\n"
+           << "  inton compare <roads.csv> <scenario.csv> <origin> <destination>\n"
            << "  inton --help\n\n"
-           << "CSV input is directed and must use the schema documented in README.md.\n";
+           << "CSV input is directed and must use the schemas documented in README.md.\n";
 }
 
 inton::Network makeDemoNetwork() {
@@ -65,6 +70,52 @@ void printRoute(const inton::RouteResult& route) {
               << "Estimated travel time: " << route.travel_time_minutes << " minutes\n";
 }
 
+void printAnalytics(const inton::NetworkAnalyticsReport& report) {
+    std::cout << "INTON network performance insights\n"
+              << "Road segments: " << report.road_segments << '\n'
+              << std::fixed << std::setprecision(3)
+              << "Average V/C ratio: " << report.average_volume_capacity_ratio << '\n'
+              << "Median segment travel time: "
+              << report.median_segment_travel_time_minutes << " minutes\n"
+              << "P95 segment travel time: "
+              << report.p95_segment_travel_time_minutes << " minutes\n"
+              << "Sum of segment travel-time estimates: "
+              << report.total_segment_travel_time_minutes << " minutes\n"
+              << "Congestion bands: free-flow=" << report.free_flow_segments
+              << ", moderate=" << report.moderate_segments
+              << ", congested=" << report.congested_segments
+              << ", oversaturated=" << report.oversaturated_segments << '\n'
+              << "\nHighest-pressure road segments\n";
+    if (report.highest_pressure_segments.empty()) {
+        std::cout << "None\n";
+        return;
+    }
+    for (const auto& road : report.highest_pressure_segments) {
+        std::cout << "  " << road.road_id << "  " << road.from << " -> " << road.to
+                  << "  V/C=" << road.volume_capacity_ratio
+                  << "  travel_time=" << road.estimated_travel_time_minutes
+                  << " min  band=" << inton::congestionBandName(road.band) << '\n';
+    }
+}
+
+void printScenarioComparison(const std::string& scenario_name,
+                             const inton::ScenarioComparison& comparison) {
+    std::cout << "Scenario: " << scenario_name << "\n\n"
+              << "Baseline route\n";
+    printRoute(comparison.baseline_route);
+    std::cout << "\nScenario route\n";
+    if (comparison.scenario_route) {
+        printRoute(*comparison.scenario_route);
+        std::cout << std::fixed << std::setprecision(2)
+                  << "\nTravel-time change: " << *comparison.travel_time_delta_minutes
+                  << " minutes (" << *comparison.travel_time_change_percent << "%)\n"
+                  << "Distance change: " << *comparison.distance_delta_km << " km\n";
+    } else {
+        std::cout << "NO DIRECTED ROUTE AVAILABLE AFTER SCENARIO ADJUSTMENTS\n";
+    }
+    std::cout << "Route changed: " << (comparison.route_changed ? "yes" : "no") << '\n';
+}
+
 int run(int argc, char** argv) {
     if (argc == 2 && (std::string(argv[1]) == "--help" || std::string(argv[1]) == "-h")) {
         printUsage(std::cout);
@@ -101,9 +152,35 @@ int run(int argc, char** argv) {
         }
         return 0;
     }
+    if (command == "insights" && (argc == 3 || argc == 4)) {
+        const inton::Network network = inton::loadNetworkCsv(argv[2]);
+        std::size_t top_n = 5;
+        if (argc == 4) {
+            const std::string raw_count = argv[3];
+            if (raw_count.empty() || raw_count.front() == '-') {
+                throw std::invalid_argument("top_n must be a non-negative integer");
+            }
+            std::size_t consumed = 0;
+            const unsigned long long parsed = std::stoull(raw_count, &consumed);
+            if (consumed != raw_count.size() ||
+                parsed > static_cast<unsigned long long>(std::numeric_limits<std::size_t>::max())) {
+                throw std::invalid_argument("top_n is outside the supported integer range");
+            }
+            top_n = static_cast<std::size_t>(parsed);
+        }
+        printAnalytics(inton::analyzeNetwork(network, top_n));
+        return 0;
+    }
     if (command == "route" && argc == 5) {
         const inton::Network network = inton::loadNetworkCsv(argv[2]);
         printRoute(network.shortestRoute(argv[3], argv[4]));
+        return 0;
+    }
+    if (command == "compare" && argc == 6) {
+        const inton::Network network = inton::loadNetworkCsv(argv[2]);
+        const inton::TrafficScenario scenario = inton::loadScenarioCsv(argv[3]);
+        const auto comparison = inton::compareScenario(network, scenario, argv[4], argv[5]);
+        printScenarioComparison(scenario.name(), comparison);
         return 0;
     }
 
