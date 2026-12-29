@@ -1,0 +1,50 @@
+name: Data Quality Audit
+
+on:
+  push:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: inton-data-quality-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  audit-tests:
+    name: Audit tests (${{ matrix.os }}, Python ${{ matrix.python-version }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            python-version: "3.9"
+          - os: ubuntu-latest
+            python-version: "3.12"
+          - os: windows-latest
+            python-version: "3.9"
+          - os: windows-latest
+            python-version: "3.12"
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Compile Python modules
+        run: python -m compileall -q main.py inton_quality tests
+
+      - name: Run validator and audit tests
+        run: python -m unittest discover -s tests -p "test_*.py" -v
+
+      - name: Validate sample network and emit JSON report
+        run: python -m inton_quality examples/roads.csv --format json
