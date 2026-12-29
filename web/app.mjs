@@ -390,6 +390,7 @@ function calculateAndRenderRoute(origin, destination, quick = false) {
       appendText(main, "span", "", formatMinutes(route.travelTimeMinutes));
       result.append(main);
       appendText(result, "div", "quick-result-path", formatDecimal(route.distanceKm) + " km · " + route.roads.length + " road segments");
+      renderRouteResult(route);
       setView("routes");
     } else {
       renderRouteResult(route);
