@@ -26,7 +26,7 @@ test("accepts a UTF-8 BOM and blank lines", () => {
 });
 
 test("supports quoted commas and escaped quotes in identifiers", () => {
-  const network = parse(csv('"R,one","A,west",B,1,60,1000,100,0\n"R""two",B,C,1,60,1000,100,0\n'));
+  const network = parse('"R,one","A,west",B,1,60,1000,100,0\n"R""two",B,C,1,60,1000,100,0\n');
   assert.equal(network.roads[0].id, "R,one");
   assert.equal(network.roads[0].from, "A,west");
   assert.equal(network.roads[1].id, 'R"two');
