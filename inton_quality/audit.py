@@ -1,7 +1,7 @@
 """Deterministic quality checks and descriptive profiles for INTON road CSV files.
 
 The existing ``main.validate_roads_csv`` function remains the source of truth for
-schema validation. This module adds review-oriented checkc without changing the
+schema validation. This module adds review-oriented checks without changing the
 C++ routing engine or treating heuristic thresholds as universal traffic rules.
 """
 
