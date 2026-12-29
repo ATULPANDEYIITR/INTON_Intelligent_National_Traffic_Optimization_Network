@@ -49,7 +49,7 @@ function parseCsvLine(line, lineNumber) {
       continue;
     }
     if (character === ",") {
-      fields.push(field.trim());
+      fields.push(field);
       field = "";
       quoteClosed = false;
       continue;
@@ -74,7 +74,7 @@ function parseCsvLine(line, lineNumber) {
       lineNumber,
     );
   }
-  fields.push(field.trim());
+  fields.push(field);
   return fields;
 }
 
@@ -224,7 +224,7 @@ export function parseRoadCsv(csvText, options = {}) {
     const lineNumber = index + 1;
     const fields = parseCsvLine(line, lineNumber);
     if (header === null) {
-      header = fields;
+      header = fields.map((field) => field.trim());
       if (header.length !== EXPECTED_HEADERS.length ||
           header.some((column, columnIndex) => column !== EXPECTED_HEADERS[columnIndex])) {
         throw new NetworkDataError("CSV header must be exactly: " + EXPECTED_HEADERS.join(","), lineNumber);
@@ -234,13 +234,14 @@ export function parseRoadCsv(csvText, options = {}) {
     if (fields.length !== EXPECTED_HEADERS.length) {
       throw new NetworkDataError("expected 8 columns, found " + fields.length, lineNumber);
     }
-    const [id, from, to] = fields;
+    const normalizedFields = fields.map((field) => field.trim());
+    const [id, from, to] = normalizedFields;
     if (!id || !from || !to) throw new NetworkDataError("road ID and endpoint identifiers must not be empty", lineNumber);
     if (from === to) throw new NetworkDataError("a road cannot connect an intersection to itself", lineNumber);
     if (roadIds.has(id)) throw new NetworkDataError("duplicate road ID: " + id, lineNumber);
     const numeric = {};
     NUMERIC_COLUMNS.forEach((column, columnIndex) => {
-      numeric[column] = parseNumber(fields[columnIndex + 3], column, lineNumber);
+      numeric[column] = parseNumber(normalizedFields[columnIndex + 3], column, lineNumber);
     });
     const road = {
       id, from, to,
