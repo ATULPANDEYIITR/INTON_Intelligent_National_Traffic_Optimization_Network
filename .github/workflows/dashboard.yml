@@ -1,0 +1,42 @@
+name: Interactive Dashboard
+
+on:
+  push:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: inton-dashboard-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  dashboard-tests:
+    name: Dashboard checks (${{ matrix.os }}, Node ${{ matrix.node-version }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        node-version: ["20", "22"]
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+
+      - name: Check JavaScript syntax
+        run: |
+          node --check web/core.mjs
+          node --check web/app.mjs
+
+      - name: Run dashboard and traffic-engine tests
+        run: node --test web/tests/core.test.mjs web/tests/shell.test.mjs
