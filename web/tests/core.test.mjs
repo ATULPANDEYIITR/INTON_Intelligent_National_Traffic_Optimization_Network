@@ -34,7 +34,7 @@ test("supports quoted commas and escaped quotes in identifiers", () => {
 
 test("rejects an incorrect or reordered schema", () => {
   assert.throws(() => parseRoadCsv("id,to,from\n"), NetworkDataError);
-  assert.throws(() => parse(road("R-1", "A", "B").replace("id,from,to", "id,to,from")), /header must be exactly/);
+  assert.throws(() => parseRoadCsv(header.replace("from,to", "to,from") + road("R-1", "A", "B")), /header must be exactly/);
 });
 
 test("rejects header-only input and empty content", () => {
@@ -48,7 +48,7 @@ test("rejects duplicate road IDs and self-loop roads", () => {
 });
 
 test("rejects malformed quoting, multiline fields and extra columns", () => {
-  assert.throws(() => parse('R-1,"A"x,B,1,60,1000,0,0\n'), /quote must begin/);
+  assert.throws(() => parse('R-1,"A"x,B,1,60,1000,0,0\n'), /unexpected character after closing quote/);
   assert.throws(() => parse('R-1,A,B,1,60,1000,0,"10\n"\n'), /multi-line CSV fields/);
   assert.throws(() => parse(road("R-1", "A", "B").trimEnd() + ",extra\n"), /expected 8 columns/);
 });

@@ -19,6 +19,8 @@ test("dashboard exposes local CSV import and clear synthetic-data language", () 
   assert.match(html, /Your CSV stays in this browser/);
   assert.match(html, /NOT A LIVE TRAFFIC SERVICE/);
   assert.match(html, /synthetic sample/);
+  assert.equal(html.includes("fonts.googleapis.com"), false, "dashboard should not require remote font services");
+  assert.equal(html.includes("cdn.jsdelivr.net"), false, "dashboard should not require a third-party CDN");
 });
 
 test("dashboard includes responsive and reduced-motion styling", () => {
